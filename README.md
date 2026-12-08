@@ -12,6 +12,11 @@ The application uses semantic search and Google Gemini to generate relevant answ
 - **Hallucination Control:** Acknowledges when information is not available in the uploaded documents.
 - **PDF Processing:** Extracts and processes information from PDF documents.
 - **Re-indexing:** Allows the document index to be rebuilt when new documents are added.
+## 🌐 Live Demo
+
+Try the application here:
+
+[Launch Scholarship & HEC HAT AI Assistant](https://scholarship-rag-bot-vwzuzehs564qbkymbdwwjs.streamlit.app/)
 
 ## 🛠️ Tech Stack
 
