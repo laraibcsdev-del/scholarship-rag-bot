@@ -1,4 +1,3 @@
-import streamlit as st
 import json
 import os
 from pathlib import Path
@@ -25,8 +24,7 @@ class ScholarshipRAGEngine:
         self.embeddings = data["embeddings"].astype(np.float32)
         self.embedder = SentenceTransformer(model_name)
 
-        import streamlit as st
-api_key = st.secrets.get("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise ValueError("GEMINI_API_KEY is missing. Add it to your .env file.")
         self.client = genai.Client(api_key=api_key)
