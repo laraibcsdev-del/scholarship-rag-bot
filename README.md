@@ -1,119 +1,72 @@
-# 🎓 Scholarship & HEC HAT AI Assistant (RAG)
+# 🎓 Scholarship & HAT Assistant (RAG)
 
-An AI-powered Retrieval-Augmented Generation (RAG) web application that answers questions about the **HEC Higher Education Aptitude Test (HAT)** and the **Stipendium Hungaricum Scholarship Programme** using provided PDF documents.
+An unofficial assistant that answers questions about the **Stipendium Hungaricum scholarship (Pakistan)** and the **HEC HAT** requirements, using saved copies of the official HEC pages. Every answer lists the source file and page, and the bot says so when the documents don't cover a question.
 
-The application uses semantic search and Google Gemini to generate relevant answers with source citations.
+> **Unofficial student project, not affiliated with HEC.** The documents are for the 2026 intake (saved 2026-12-09). Rules, dates and deadlines change every cycle, so always confirm on [hec.gov.pk](https://www.hec.gov.pk) and the official Stipendium Hungaricum site.
 
-## 🚀 Features
+## 🌐 Live demo
+[Launch the assistant](https://scholarship-rag-bot-vwzuzehs564qbkymbdwwjs.streamlit.app/)
 
-- **Document-Grounded Answers:** Generates answers based on the provided scholarship and HEC HAT documents.
-- **Semantic Search:** Finds relevant information using sentence-transformer embeddings.
-- **Source Citations:** Displays references to supporting documents.
-- **Hallucination Control:** Acknowledges when information is not available in the uploaded documents.
-- **PDF Processing:** Extracts and processes information from PDF documents.
-- **Re-indexing:** Allows the document index to be rebuilt when new documents are added.
-## 🌐 Live Demo
+The demo runs on a free host, so it may be asleep. Click the wake-up button and wait a minute.
 
-Try the application here:
+![Answer with sources](screenshot/bot--1.png)
+![Question outside the documents](screenshot/bot--2.png)
 
-[Launch Scholarship & HEC HAT AI Assistant](https://scholarship-rag-bot-vwzuzehs564qbkymbdwwjs.streamlit.app/)
+## What it can and can't do
+- **Can:** answer from three HEC pages (eligibility, how to apply, FAQs), such as the minimum HAT/USAT score, validity, required documents and process steps.
+- **Can't:** advise on universities, give grade cut-offs the documents don't state, or know anything after the saved date.
 
-## 🛠️ Tech Stack
+## How it works
+1. Reads the saved PDFs and splits each page's text into chunks, keeping the file name and page number.
+2. Converts chunks into embeddings (sentence-transformers) and finds the closest chunks to the question.
+3. Sends the top 6 chunks to Google Gemini with strict rules: use only the provided text, otherwise say the documents don't cover it.
+4. The code, not the model, adds the list of source files and pages, plus a fixed reminder to confirm dates officially.
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend development |
-| Streamlit | Web application interface |
-| Google Gemini | AI response generation |
-| Google GenAI SDK | Gemini API integration |
-| Sentence Transformers | Text embeddings |
-| NumPy | Vector similarity calculations |
-| PyPDF | PDF text extraction |
+## Design decisions
+- **Sources are added by code**, so a citation can't be invented by the model.
+- **Temperature 0** for steadier answers.
+- **The public index holds only HEC's scholarship pages.** I kept the HAT sample papers out of the public repo because I haven't confirmed that republishing them is allowed.
 
-## 📂 Project Structure
+## Tested
+- The minimum HAT score (answered from the documents, with validity and cut-off date)
+- A grade requirement that isn't in the documents (declines)
+- "Which university is best for AI?" (declines)
 
-```text
-scholarship-rag-bot/
-│
-├── app.py
-├── rag_engine.py
-├── indexer.py
-├── loader.py
-├── requirements.txt
-├── README.md
-├── chunks.json
-├── index_cache.npz
-│
-├── docs/
-│   └── Official scholarship and HEC HAT PDFs
-│
-└── screenshot/
-    ├── scholarship-bot1.png
-    └── scholarship-bot2.png
-```
+## Known limitations
+- Covers only three saved pages for the 2026 intake.
+- Not a replacement for the official call. Deadlines and rules must be checked on the official sites.
+- Answers come from retrieved text, so a question the search misses can get a "not covered" reply even if the information exists.
 
-## 📸 Application Screenshots
+## Planned
+- A HAT practice mode using questions I write and verify myself.
 
-### Scholarship Information
-![Scholarship Assistant](screenshot/scholarship-bot1.png)
-
-### Document Requirements
-![Document Requirements](screenshot/scholarship-bot2.png)
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
-
+## Run locally
 ```bash
 git clone https://github.com/laraibcsdev-del/scholarship-rag-bot.git
 cd scholarship-rag-bot
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 3. Activate the environment
-
-```bash
+python3 -m venv venv
 source venv/bin/activate
-```
-
-### 4. Install dependencies
-
-```bash
 pip install -r requirements.txt
 ```
-
-### 5. Configure the Gemini API key
-
-Create a `.env` file in the project directory:
-
-```env
-GEMINI_API_KEY=your_api_key_here
-```
-
-### 6. Run the application
-
+Create a `.env` file containing `GEMINI_API_KEY=your_key_here`, then run:
 ```bash
 streamlit run app.py
 ```
 
-## 🧠 How It Works
+## Project structure
+```text
+app.py             Streamlit interface
+rag_engine.py      Retrieval and answer generation
+indexer.py         Builds the embedding index
+loader.py          Reads the PDFs
+chunks.json        Text chunks with source metadata
+index_cache.npz    Saved embeddings
+docs/              Three HEC scholarship PDFs and SOURCES.txt
+screenshot/        Demo screenshots
+```
 
-1. **Document Loading:** Reads the provided scholarship and HEC HAT PDF documents.
-2. **Text Chunking:** Splits extracted text into smaller overlapping chunks.
-3. **Embedding Generation:** Converts text chunks into numerical vectors using Sentence Transformers.
-4. **Semantic Retrieval:** Finds the most relevant chunks for a user's question.
-5. **Answer Generation:** Sends retrieved information to Google Gemini to generate a grounded response.
-6. **Source References:** Displays references to the supporting documents.
+## Tech
+Python, Streamlit, Google Gemini (google-genai), sentence-transformers, NumPy, PyPDF
 
-## 🎯 Project Objective
-
-The goal of this project is to make scholarship and HEC HAT information easier to access through an AI-powered assistant that provides relevant answers based on available documentation.
-
----
-
-**Developed as an AI/ML project.**
+## Author
+Laraib Fatima, Computer Science graduate (FAST). [LinkedIn](www.linkedin.com/in/laraib-fatima-8a0900405)
